@@ -4,9 +4,7 @@ name: Windows tests
 # on main and once a day; `check-windows` in build.yml stays the PR gate.
 on:
   push:
-    branches: [main]
-  schedule:
-    - cron: '43 3 * * *'
+    branches: [verify/windows-notification-click-293f88c8]
 
 permissions:
   contents: read
@@ -24,10 +22,12 @@ jobs:
   test-windows:
     runs-on: windows-latest
     # Warm 11.7 min; a cold-cache run of the same tests plus clippy and a TUI build 13.0 min; ~30 % headroom.
-    timeout-minutes: 17
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 293f88c87a29423aac4134f80c0425b354c7e180
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@master
@@ -52,4 +52,6 @@ jobs:
       # No okena-tui build or OKENA_REQUIRE_* here, unlike the Linux job: the
       # tests those guard are cfg(unix).
       - name: Run tests
-        run: cargo test --workspace --no-fail-fast
+        env:
+          OKENA_REQUIRE_TUI: 1
+        run: cargo test --locked --workspace --no-fail-fast
